@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blender & 3D тест</title>
+<style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f4f4f4; }
+    h1 { text-align: center; }
+    .question { background: #fff; padding: 15px; margin-bottom: 10px; border-radius: 8px; }
+    .options label { display: block; margin: 5px 0; }
+    button { display: block; margin: 20px auto; padding: 10px 20px; font-size: 16px; border-radius: 5px; cursor: pointer; }
+    .result { background: #fff; padding: 15px; margin-top: 20px; border-radius: 8px; }
+    .correct { color: green; }
+    .wrong { color: red; }
+</style>
+</head>
+<body>
+
+<h1>Blender & 3D тест</h1>
+
+<form id="quizForm"></form>
+
+<button onclick="checkAnswers()">Бітті</button>
+
+<div id="result" class="result"></div>
+
+<script>
+const quizData = [
+{
+    question: "Неліктен басып шығарар алдында соңғы үлгіні тексеру керек?",
+    options: ["Материалды өзгерту үшін","Камераны дайындау үшін","Тор қателерін, қиылысулар мен үзілістерді болдырмау үшін","Беттер санын көбейту үшін","Нысанды қайта бояу үшін"],
+    answer: 2
+},
+{
+    question: "Алдын ала басып шығарудан кейінгі модель өлшемі дұрыс болмаса ше?",
+    options: ["Түсін өзгерту","Сызықтардың қалыңдығын азайту","SketchUp ішіндегі өлшемдерді нақтылау және үлгіні қайта құрастыру","Көлеңкелерді орнату","Көпбұрыштар санын көбейту"],
+    answer: 2
+},
+{
+    question: "Неліктен ретопология модельді сандық модельдеуден кейін міндетті болып табылады?",
+    options: ["Ультракүлгін сәулеленуді жою үшін","Тордың тығыздығын азайту және модельді анимацияға қолайлы ету","Шыңдар санын көбейту үшін","Материалдың түсін өзгерту үшін","Камераның бағытын жақсарту үшін"],
+    answer: 1
+},
+{
+    question: "Мүсіннің бетінде тегіс топология жасау үшін қандай Blender құралы қолданылады?",
+    options: ["Knife Tool","Shrinkwrap Modifier","Bevel Tool","Spin Tool","Displace Modifier"],
+    answer: 1
+},
+{
+    question: "Қылқалам өлшемін бақылаусыз Dyntopo пайдалансаңыз не болады?",
+    options: ["Материал мөлдірлікті өзгертеді","Тор біркелкі емес және тым тығыз болады","Жарықтандыру түсі өзгереді","Анимация жұмысын тоқтатады","Нысан UV картасын жоғалтады"],
+    answer: 1
+},
+{
+    question: "Қандай көру режимі ретопологияны жеңілдетеді?",
+    options: ["Wireframe","Rendered","Material Preview","Solid с затенением","Sculpt Mode"],
+    answer: 0
+},
+{
+    question: "Неліктен ретопологиядан кейін ультракүлгін сәулені қайта жасау керек?",
+    options: ["Модификаторлар тарихын тазарту үшін","Қалыпты карталарды пісіру үшін оңтайлы аралдарды алу","Шыңдардың түсін өзгерту үшін","Экспортты жеделдету үшін","FOV камерасын үлкейту үшін"],
+    answer: 1
+},
+{
+    question: "Қандай модификатор қисық бойымен элементтерді қайталау арқылы күрделі пішіндер жасауға мүмкіндік береді?",
+    options: ["Solidify","Array + Curve","Boolean","Subdivision","Multires"],
+    answer: 1
+},
+{
+    question: "Неліктен модельдеу кезінде Merge by Distance құралын пайдалану керек?",
+    options: ["Мәліметтерді қосу үшін","Қайталанатын шыңдарды жою үшін","Объектінің көлемін ұлғайту үшін","Материалды өзгерту үшін","Көлеңке қосу үшін"],
+    answer: 1
+},
+{
+    question: "Неліктен Boolean артефактілерді жасай алады?",
+    options: ["Жарықтандыру дұрыс реттелмеген","Объектілердің нормалары дұрыс емес","Қате камера","Негізгі кадрлар жоқ","Cycles орнына Eevee қолданылады"],
+    answer: 1
+},
+{
+    question: "Дәл архитектуралық модельдеу үшін ең жақсы әдіс қандай?",
+    options: ["Proportional Editing","Работа через ввод числовых значений (N-panel)","Sculpt Mode","Grease Pencil","Particle Editing"],
+    answer: 1
+},
+{
+    question: "Mirror модификаторы не үшін қолданылады?",
+    options: ["Анимация жасау үшін","Объектіні симметриялы модельдеу үшін","Рефлексиямен көрсету үшін","Текстураны пісіруге арналған","LOD құру үшін"],
+    answer: 1
+},
+{
+    question: "Көрсету кезінде жарықтандырудың шынайылығын не қамтамасыз етеді?",
+    options: ["HDRI қоршаған орта","Мөлдір материал","Wireframe-режимі","Масштабты нөлдеу","FPS шектеуі"],
+    answer: 0
+},
+{
+    question: "Перспективалық бұрмалануға қандай камера параметрі жауап береді?",
+    options: ["Aperture","Focal Length","ISO","Shutter Speed","Gamma"],
+    answer: 1
+},
+{
+    question: "Неліктен сахнамен жұмыс істеу кезінде коллекцияларды пайдалану пайдалы?",
+    options: ["LOD жасау үшін","Үлкен көріністерді ұйымдастыру және объектілерді басқару үшін","FPS өзгерту үшін","FBX-ке экспорттау үшін","Қалыпты пісіру үшін"],
+    answer: 1
+},
+{
+    question: "Light Path циклдарда не істейді?",
+    options: ["Көлемдік әсерлерді реттейді","Шағылысу, сыну және индирективті Жарық санын басқарады","Жарықтың пішінін өзгертеді","Материалдарды жояды","FPS жоғарылатады"],
+    answer: 1
+},
+{
+    question: "Depth of Field сахнаның әртүрлі бөліктерінің айқындылығын басқара ма?",
+    options: ["Жоқ","Тек Eevee-де көрсетілген кезде","Иә, фокустау нысанын таңдау арқылы","Тек HDRI бар","Тек Particle system"],
+    answer: 2
+},
+{
+    question: "Polycount қайдан қосуға болады?",
+    options: ["Properties → Physics","Overlay → Statistics","Timeline","Image Editor","Video Sequencer"],
+    answer: 1
+},
+{
+    question: "Ортографиялық проекцияға ауысу хоткейі?",
+    options: ["F4","N","Numpad 5","F8","Shift + R"],
+    answer: 2
+},
+{
+    question: "Pivot Point → 3D курсор не істейді?",
+    options: ["Материалды орнатады","Айналу нүктесін 3D курсорының орнына өзгертеді","Торды жояды","Анимация жасайды","LOD орнатады"],
+    answer: 1
+},
+{
+    question: "Неліктен трансформацияларды қолдану маңызды (Ctrl+A)?",
+    options: ["UV санау үшін","Экспорт кезінде масштабты және бұрылысты дұрыс есепке алу үшін","Көпбұрыштарды азайту үшін","Түсін өзгерту үшін","Рендерді жылдамдату үшін"],
+    answer: 1
+},
+{
+    question: "Blender интерфейсінің орналасуын қайдан өзгертуге болады?",
+    options: ["Render Properties","Shading Tab","Preferences → Keymap","World Properties","Physics Properties"],
+    answer: 2
+},
+{
+    question: "Bake Animation экспортта не үшін қолданылады?",
+    options: ["Көпбұрыштарды азайту үшін","Негізгі кадрлар қозғалтқышқа дұрыс тасымалдануы үшін","Түсін өзгерту үшін","Материалды алып тастау үшін","Көлеңкелерді жақсарту үшін"],
+    answer: 1
+},
+{
+    question: "Unity экспорттау кезінде қандай масштабты пайдалану ұсынылады?",
+    options: ["0.25","1.0","3.0","10.0","0.1"],
+    answer: 1
+},
+{
+    question: "Неліктен осьтердің бағытын тексеру маңызды (Forward/Up)?",
+    options: ["Sculpt Mode-да жұмыс істеу үшін","Анимациялар айнада көрінбеуі үшін","Жарықтандыруды оңтайландыру үшін","FPS-ті төмендету үшін","Материалды өзгерту үшін"],
+    answer: 1
+},
+{
+    question: "Егер сіз анимацияны арматурасыз экспорттасаңыз не болады?",
+    options: ["Модель мөлдір болады","Анимация тасымалданбайды","Көлеңкелер жоғалады","Нормалар төңкеріледі","Көпбұрыштар екі есе артады"],
+    answer: 1
+},
+{
+    question: "Бір файлдағы бірнеше анимацияны қандай формат қолдайды?",
+    options: ["PN","STL","FBX","JPG","TIFF"],
+    answer: 2
+},
+{
+    question: "Алыстағы объектілерде қозғалтқыш жүктемесін азайтуға не көмектеседі?",
+    options: ["Subdivision","LOD деңгейлері","HDRI жарықтандыру","Motion Blur","Depth of Field"],
+    answer: 1
+},
+{
+    question: "Неліктен текстураларды атластарға біріктіру маңызды?",
+    options: ["LOD жасау үшін","Draw calls санын азайту үшін","HDRI жақсарту үшін","FPS азайту үшін","UV жою үшін"],
+    answer: 1
+},
+{
+    question: "Көптеген шағын нысандарда өнімділікті не жақсартады?",
+    options: ["Instancing","Sculpt Mode","Grease Pencil","Video Sequencer","Keymesh"],
+    answer: 0
+},
+{
+    question: "Қандай құрал пішінін қатты жоғалтпай көпбұрыштарды азайтады?",
+    options: ["Solidify","Decimate","Noise","Curve","Build"],
+    answer: 1
+},
+{
+    question: "LOD жасамас бұрын не істеу керек?",
+    options: ["Көрсету тарихын өшіру","Трансформацияларды қолдану және нормаларды тексеру","HDRI жасау","Анимация қосу","UV жою"],
+    answer: 1
+}
+];
+
+// Сұрақтарды шығару
+const quizForm = document.getElementById("quizForm");
+quizData.forEach((q, index) => {
+    const div = document.createElement("div");
+    div.className = "question";
+    div.innerHTML = <strong>${index+1}. ${q.question}</strong><div class="options"></div>;
+    const optionsDiv = div.querySelector(".options");
+    q.options.forEach((opt, i) => {
+        optionsDiv.innerHTML += <label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>;
+    });
+    quizForm.appendChild(div);
+});
+
+// Жауаптарды тексеру
+function checkAnswers() {
+    let correctCount = 0;
+    let resultHTML = "";
+    quizData.forEach((q, index) => {
+        const selected = document.querySelector(input[name="q${index}"]:checked);
+        if(selected) {
+            const answerIndex = parseInt(selected.value);
+            if(answerIndex === q.answer) {
+                correctCount++;
+                resultHTML += <p class="correct">${index+1}. Дұрыс</p>;
+            } else {
+                resultHTML += <p class="wrong">${index+1}. Қате (Дұрыс жауап: ${q.options[q.answer]})</p>;
+            }
+        } else {
+            resultHTML += <p class="wrong">${index+1}. Таңдалмаған (Дұрыс жауап: ${q.options[q.answer]})</p>;
+        }
+    });
+    resultHTML = <h3>Дұрыс жауаптар: ${correctCount} / ${quizData.length}</h3> + resultHTML;
+    document.getElementById("result").innerHTML = resultHTML;
+    window.scrollTo(0, document.body.scrollHeight);
+}
+</script>
+
+</body>
+</html>
